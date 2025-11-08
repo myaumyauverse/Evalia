@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Task Management</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="ai-badge">🤖 AI</div>
+                <h1>Task Management</h1>
+            </div>
+            <div class="user-switch">
+                <button id="managerBtn">👔 Manager</button>
+                <button id="employeeBtn">👤 Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="chat-section">
+            <div class="chat-header">
+                <h2 id="chatTitle">AI Agent - Manager Portal</h2>
+                <p id="chatSubtitle">Manage tasks and communicate with your team</p>
+            </div>
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <span class="stat-label">Total Tasks</span>
+                    <span class="stat-value" id="totalTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value" id="completedTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pending</span>
+                    <span class="stat-value" id="pendingTasks">0</span>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span>AI is thinking</span>
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Type your message...">
+                <button id="sendButton">Send</button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>📋 Active Tasks</h3>
+            </div>
+            <div class="task-search-bar">
+                <input type="text" id="taskSearchInput" placeholder="🔍 Search tasks by title...">
+            </div>
+            <div class="task-list-container" id="taskList">
+                </div>
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <button id="quickActionCreate">➕ Create New Task</button>
+                <button id="quickActionRemind">📧 Send Reminders</button>
+                <button id="quickActionReport">📊 Generate Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="taskFormOverlay">
+        <div class="modal-content" id="taskForm">
+            <h2>Create New Task</h2>
+            <form id="taskCreationForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title *</label>
+                    <input type="text" id="taskTitle" placeholder="e.g., Complete Technical Assessment" required>
+                    <div class="form-hint">Enter a clear, descriptive title for the task</div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Task Description *</label>
+                    <textarea id="taskDescription" placeholder="Provide detailed instructions for the task..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">Deadline *</label>
+                    <input type="datetime-local" id="taskDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority Level</label>
+                    <div class="priority-selector">
+                        <div class="priority-option high" data-priority="high">🔥 High</div>
+                        <div class="priority-option medium selected" data-priority="medium">⚡ Medium</div>
+                        <div class="priority-option low" data-priority="low">✓ Low</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Assign to Employees *</label>
+                    <div class="employee-selection" id="employeeSelection"></div>
+                    <div class="selected-employees" id="selectedEmployees" style="display: none;">
+                        <strong>Selected:</strong>
+                        <div id="selectedEmployeesList"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskCategory">Category</label>
+                    <select id="taskCategory">
+                        <option value="assessment">📝 Assessment</option>
+                        <option value="training">🎓 Training</option>
+                        <option value="meeting">🤝 Meeting</option>
+                        <option value="review">👀 Review</option>
+                        <option value="development">💻 Development</option>
+                        <option value="other">📌 Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskNotes">Additional Notes</label>
+                    <textarea id="taskNotes" placeholder="Any additional information or special instructions..."></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button type="button" class="btn-secondary" id="cancelTaskForm">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="employeeModalOverlay">
+        <div class="modal-content" id="employeeModal">
+            <h2>Select Employee View</h2>
+            <div class="employee-select-list" id="employeeSelectionList"></div>
+            <div class="form-buttons">
+                <button type="button" class="btn-secondary" id="cancelEmployeeSelect">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="taskDetailModalOverlay">
+        <div class="modal-content" id="taskDetailModal">
+            <h2 id="taskDetailTitle">Task Title Here</h2>
+            
+            <div class="task-detail-section">
+                <div class="task-detail-grid">
+                    <div class="meta-item">
+                        <span>Deadline</span>
+                        <strong id="taskDetailDeadline">--</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Priority</span>
+                        <strong id="taskDetailPriority">--</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Category</span>
+                        <strong id="taskDetailCategory">--</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Status</span>
+                        <strong id="taskDetailStatus">--</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-detail-section">
+                <h3>Description</h3>
+                <p id="taskDetailDescription">--</p>
+            </div>
+            
+            <div class="task-detail-section" id="taskDetailNotesSection" style="display: none;">
+                <h3>Additional Notes</h3>
+                <p id="taskDetailNotes">--</p>
+            </div>
+
+            <div class="task-detail-section" id="taskDetailDynamicContent">
+                </div>
+
+            <div class="task-detail-section" id="taskDetailCommentsSection">
+                <h3>Collaboration Thread</h3>
+                <div class="comment-list-container" id="taskDetailCommentsList">
+                    </div>
+                <div class="add-comment-form" id="addCommentFormContainer">
+                    </div>
+            </div>
+
+
+            <div class="form-buttons" id="taskDetailButtonContainer">
+                <div id="modalActionsLeft"></div>
+                <div id="modalActionsRight" class="modal-actions-right">
+                    <button type="button" class="btn-secondary" id="closeTaskDetail">Close</button>
+                </div>
+            </div>
+            </div>
+    </div>
+
+    <div id="toastNotification">This is a toast message!</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
